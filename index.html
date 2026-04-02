@@ -20,18 +20,17 @@
       box-shadow:0 0 20px #0f0; transition:0.3s; font-family:inherit;
     }
     button:hover { background:#0f0; color:#000; transform:scale(1.08); box-shadow:0 0 30px #0f0; }
-    input, select { padding:12px; font-size:1.3em; background:#111; color:#0f0; border:2px solid #0f0; width:300px; text-align:center; }
-    .stat { display:flex; align-items:center; gap:15px; margin:12px 0; font-size:1.4em; }
-    .stat button { padding:4px 14px; font-size:1em; margin:0; }
+    input { padding:12px; font-size:1.3em; background:#111; color:#0f0; border:2px solid #0f0; width:320px; text-align:center; }
+    .info { font-size:1.2em; max-width:620px; text-align:center; line-height:1.5; margin:20px 0; }
     #hud { position:absolute; top:15px; left:15px; color:#0f0; z-index:5; pointer-events:none; font-size:1.3em; text-shadow:0 0 10px #000; }
     #crosshair { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:3em; pointer-events:none; color:#0f0; opacity:0.8; text-shadow:0 0 15px #0f0; }
     #killfeed { position:absolute; top:80px; right:20px; width:320px; z-index:6; }
     .kill { background:rgba(200,0,0,0.8); padding:8px 16px; margin:4px 0; border-left:4px solid #f00; animation:killPop 4s forwards; }
+    @keyframes killPop { 0% { opacity:1; transform:translateY(0); } 90% { opacity:1; } 100% { opacity:0; transform:translateY(-30px); } }
     #chat { position:absolute; bottom:15px; left:15px; width:380px; background:rgba(0,0,0,0.8); padding:12px; z-index:5; border:2px solid #0f0; border-radius:8px; }
     #messages { height:200px; overflow-y:auto; margin-bottom:8px; font-size:1.1em; }
     #playerList { position:absolute; top:15px; right:20px; background:rgba(0,0,0,0.75); padding:12px; border:2px solid #0f0; color:#0f0; z-index:5; font-size:1.1em; min-width:220px; }
-    canvas { display:block; }
-    .info { font-size:1.2em; max-width:620px; text-align:center; line-height:1.5; margin:20px 0; }
+    canvas { display:block; cursor:none; }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -41,58 +40,55 @@
   <!-- TITLE SCREEN -->
   <div id="titleScreen">
     <h1>VOIDSHOT</h1>
-    <p style="font-size:2em;margin:10px 0 30px;color:#0ff;">PURE WEBRTC • 3D MULTIPLAYER FPS</p>
+    <p style="font-size:2em;margin:10px 0 30px;color:#0ff;">PURE WEBRTC • FIXED &amp; POLISHED</p>
     <button onclick="startCustomize()">CUSTOMIZE LOADOUT</button>
-    <p class="info">WASD + Space Jump • Mouse Look & Shoot • T Chat<br>Real-time bullet trails • Explosions • Kill feed • Sounds<br>100% free • No servers • Works in any browser</p>
+    <p class="info">WASD + Space Jump • Mouse Look &amp; Shoot • T Chat<br>Click screen anytime to re-lock cursor after ESC</p>
   </div>
 
-  <!-- CUSTOMIZE SCREEN – 25 POINT SYSTEM -->
+  <!-- CUSTOMIZE SCREEN -->
   <div id="customizeScreen" style="display:none;">
     <h1>CUSTOM WEAPON BUILDER</h1>
     <p style="font-size:1.4em;margin-bottom:10px;">Spend <span id="pointsLeft" style="color:#ff0;font-size:1.6em;">25</span> points</p>
-    
     <div style="background:#111;padding:20px 40px;border:2px solid #0f0;border-radius:12px;width:520px;">
-      <div class="stat">
+      <div class="stat" style="display:flex;align-items:center;gap:15px;margin:12px 0;font-size:1.4em;">
         <span style="width:180px">Damage</span>
         <button onclick="adjustStat('damage',-1)">–</button>
         <span id="val_damage" style="width:60px;text-align:center">20</span>
         <button onclick="adjustStat('damage',1)">+</button>
       </div>
-      <div class="stat">
+      <div class="stat" style="display:flex;align-items:center;gap:15px;margin:12px 0;font-size:1.4em;">
         <span style="width:180px">Fire Rate (lower = faster)</span>
         <button onclick="adjustStat('fireRate',-1)">–</button>
         <span id="val_fireRate" style="width:60px;text-align:center">260</span>
         <button onclick="adjustStat('fireRate',1)">+</button>
       </div>
-      <div class="stat">
+      <div class="stat" style="display:flex;align-items:center;gap:15px;margin:12px 0;font-size:1.4em;">
         <span style="width:180px">Explosion Radius</span>
         <button onclick="adjustStat('explosion',-1)">–</button>
         <span id="val_explosion" style="width:60px;text-align:center">0</span>
         <button onclick="adjustStat('explosion',1)">+</button>
       </div>
-      <div class="stat">
+      <div class="stat" style="display:flex;align-items:center;gap:15px;margin:12px 0;font-size:1.4em;">
         <span style="width:180px">Accuracy (spread)</span>
         <button onclick="adjustStat('accuracy',-1)">–</button>
         <span id="val_accuracy" style="width:60px;text-align:center">3</span>
         <button onclick="adjustStat('accuracy',1)">+</button>
       </div>
-      <div class="stat">
-        <span style="width:180px">Bullet Velocity (visual)</span>
+      <div class="stat" style="display:flex;align-items:center;gap:15px;margin:12px 0;font-size:1.4em;">
+        <span style="width:180px">Bullet Velocity</span>
         <button onclick="adjustStat('velocity',-1)">–</button>
         <span id="val_velocity" style="width:60px;text-align:center">12</span>
         <button onclick="adjustStat('velocity',1)">+</button>
       </div>
     </div>
-
     <label style="font-size:1.5em;margin-top:30px;">Weapon + Player Color: 
       <input type="color" id="colorPicker" value="#00ff88" style="width:90px;height:55px;border:none;background:#111;">
     </label><br><br>
-
     <button onclick="saveCustomizeAndGoLobby()">BUILD WEAPON &amp; ENTER LOBBY</button>
     <button onclick="backToTitle()">BACK</button>
   </div>
 
-  <!-- LOBBY -->
+  <!-- LOBBY SCREEN -->
   <div id="lobbyScreen" style="display:none;">
     <h1>LOBBY</h1>
     <div style="display:flex;gap:40px;margin:30px;">
@@ -100,20 +96,23 @@
       <button onclick="showJoinPanel()" style="font-size:1.8em;padding:22px 70px;">🔗 JOIN GAME</button>
     </div>
 
+    <!-- HOST PANEL – stays visible until you click Launch -->
     <div id="hostPanel" style="display:none;text-align:center;">
-      <p class="info">Share this room code:</p>
+      <p class="info">Share this room code with friends (they join instantly):</p>
       <div id="roomCode" style="background:#000;padding:18px 40px;border:4px solid #0f0;font-size:2.4em;font-family:monospace;letter-spacing:6px;color:#0ff;">------</div>
       <button onclick="copyRoomCode()" style="margin:15px 0;">📋 COPY CODE</button>
-      <p id="lobbyPlayers" style="font-size:1.3em;"></p>
-      <button onclick="launchGameFromLobby()" style="background:#0f0;color:#000;font-size:1.4em;">LAUNCH INTO BATTLE</button>
+      <p id="lobbyPlayers" style="font-size:1.3em;color:#0ff;">Waiting for players...</p>
+      <button onclick="launchGameFromLobby()" style="background:#0f0;color:#000;font-size:1.4em;padding:18px 60px;">LAUNCH INTO BATTLE</button>
     </div>
 
+    <!-- JOIN PANEL -->
     <div id="joinPanel" style="display:none;text-align:center;">
       <p class="info">Enter friend's room code:</p>
       <input id="joinCodeInput" placeholder="e.g. abc12345-6789-0123" maxlength="36">
       <br><br>
-      <button onclick="joinGame()">JOIN</button>
+      <button onclick="joinGame()">JOIN GAME</button>
       <button onclick="hideJoinPanel()">BACK</button>
+      <p id="joinStatus" style="margin-top:20px;color:#ff0;"></p>
     </div>
 
     <div id="lobbyStatus" style="margin-top:30px;font-size:1.4em;color:#0ff;"></div>
@@ -158,11 +157,12 @@ let lastShot = 0;
 let lastNetworkSend = 0;
 let kills = 0;
 let raycaster = new THREE.Raycaster();
+let gameStarted = false;
 let audioContext = new (window.AudioContext || window.webkitAudioContext)();
 
 // Three.js
 let playerMeshes = {};
-let weaponGroup; // group for detailed gun
+let weaponGroup;
 
 // ====================== THREE.JS ======================
 function initThree() {
@@ -175,71 +175,65 @@ function initThree() {
 
   camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 300);
   
-  // Pro lighting
   scene.add(new THREE.AmbientLight(0xaaaaaa, 0.8));
   const sun = new THREE.DirectionalLight(0xffddaa, 1.4);
   sun.position.set(80, 120, 60);
   scene.add(sun);
 
   // Floor
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(300,300),
-    new THREE.MeshLambertMaterial({color:0x224422})
-  );
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(300,300), new THREE.MeshLambertMaterial({color:0x224422}));
   floor.rotation.x = -Math.PI/2;
   scene.add(floor);
 
-  // Walls + cover crates
+  // Walls + crates
   const wallMat = new THREE.MeshLambertMaterial({color:0x445544});
   const walls = [
-    new THREE.Mesh(new THREE.BoxGeometry(300,30,4), wallMat), // N
-    new THREE.Mesh(new THREE.BoxGeometry(300,30,4), wallMat), // S
-    new THREE.Mesh(new THREE.BoxGeometry(4,30,300), wallMat), // W
-    new THREE.Mesh(new THREE.BoxGeometry(4,30,300), wallMat)  // E
+    new THREE.Mesh(new THREE.BoxGeometry(300,30,4), wallMat),
+    new THREE.Mesh(new THREE.BoxGeometry(300,30,4), wallMat),
+    new THREE.Mesh(new THREE.BoxGeometry(4,30,300), wallMat),
+    new THREE.Mesh(new THREE.BoxGeometry(4,30,300), wallMat)
   ];
   walls[0].position.set(0,15,-150); walls[1].position.set(0,15,150);
   walls[2].position.set(-150,15,0); walls[3].position.set(150,15,0);
-  walls.forEach(w=>scene.add(w));
+  walls.forEach(w => scene.add(w));
 
-  // Cover boxes
   for(let i=0;i<8;i++){
     const box = new THREE.Mesh(new THREE.BoxGeometry(12,12,12), new THREE.MeshLambertMaterial({color:0x556655}));
     box.position.set((Math.random()-0.5)*240, 6, (Math.random()-0.5)*240);
     scene.add(box);
   }
 
-  // Self visible mesh
+  // Self mesh
   const selfMesh = new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,11,24), new THREE.MeshLambertMaterial({color:player.color}));
   selfMesh.position.y = 5.5;
   scene.add(selfMesh);
   playerMeshes['local'] = selfMesh;
 
-  // DETAILED PROCEDURAL GUN (looks like real model)
+  // Detailed gun
   weaponGroup = new THREE.Group();
-  // Barrel
   const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,3.2,16), new THREE.MeshLambertMaterial({color:myWeapon.color}));
   barrel.rotation.z = Math.PI/2;
   barrel.position.set(2.2, -1.1, -3.8);
   weaponGroup.add(barrel);
-  // Body
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.8,0.8,2.4), new THREE.MeshLambertMaterial({color:'#222'}));
   body.position.set(1.6, -1.3, -3);
   weaponGroup.add(body);
-  // Handle
   const handle = new THREE.Mesh(new THREE.BoxGeometry(0.4,1.2,0.6), new THREE.MeshLambertMaterial({color:'#111'}));
   handle.position.set(1.1, -2.0, -2.8);
   handle.rotation.z = 0.6;
   weaponGroup.add(handle);
-  // Scope
   const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,1.2,16), new THREE.MeshLambertMaterial({color:'#333'}));
   scope.rotation.z = Math.PI/2;
   scope.position.set(2.4, -0.6, -4.2);
   weaponGroup.add(scope);
-
   camera.add(weaponGroup);
   scene.add(camera);
 
-  window.addEventListener('resize', ()=>{ camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight); });
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
 }
 
 // ====================== SOUNDS ======================
@@ -248,44 +242,25 @@ function playSound(type) {
   const osc = audioContext.createOscillator();
   const gain = audioContext.createGain();
   osc.connect(gain).connect(audioContext.destination);
-  
-  if (type === 'shoot') {
-    osc.frequency.setValueAtTime(120, audioContext.currentTime);
-    gain.gain.value = 0.6;
-    gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.12);
-    osc.type = 'sawtooth';
-  } else if (type === 'hit') {
-    osc.frequency.setValueAtTime(800, audioContext.currentTime);
-    gain.gain.value = 1;
-    gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.08);
-    osc.type = 'sine';
-  } else if (type === 'jump') {
-    osc.frequency.setValueAtTime(280, audioContext.currentTime);
-    gain.gain.value = 0.4;
-    gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.3);
-    osc.type = 'triangle';
-  } else if (type === 'explosion') {
-    osc.frequency.setValueAtTime(60, audioContext.currentTime);
-    gain.gain.value = 1.2;
-    gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.4);
-    osc.type = 'sawtooth';
-  }
+  if (type === 'shoot') { osc.frequency.setValueAtTime(120, audioContext.currentTime); gain.gain.value = 0.6; gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.12); osc.type = 'sawtooth'; }
+  else if (type === 'hit') { osc.frequency.setValueAtTime(800, audioContext.currentTime); gain.gain.value = 1; gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.08); osc.type = 'sine'; }
+  else if (type === 'jump') { osc.frequency.setValueAtTime(280, audioContext.currentTime); gain.gain.value = 0.4; gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.3); osc.type = 'triangle'; }
+  else if (type === 'explosion') { osc.frequency.setValueAtTime(60, audioContext.currentTime); gain.gain.value = 1.2; gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.4); osc.type = 'sawtooth'; }
   osc.start();
   osc.stop(audioContext.currentTime + 1);
 }
 
-// ====================== WEBRTC ======================
+// ====================== WEBRTC (FIXED & ROBUST) ======================
 function initPeer(isHosting) {
-  peer = new Peer({ debug: 2 }); // extra debug for troubleshooting
-
+  peer = new Peer({ debug: 2 });
   peer.on('open', id => {
     myPeerId = id;
-    console.log('✅ PeerJS ID:', id);
+    console.log('✅ PeerJS ready – ID:', id);
     if (isHosting) {
       isHost = true;
       document.getElementById('roomCode').textContent = id;
       document.getElementById('hostPanel').style.display = 'block';
-      document.getElementById('lobbyStatus').innerHTML = '🔥 HOSTING • Game is live for anyone who joins';
+      document.getElementById('lobbyStatus').innerHTML = '🔥 You are HOST • Game starts when you click LAUNCH';
     }
   });
 
@@ -296,17 +271,27 @@ function initPeer(isHosting) {
     updateLobbyPlayerCount();
   });
 
-  peer.on('error', err => console.error('PeerJS:', err));
+  peer.on('error', err => {
+    console.error('PeerJS error:', err);
+    if (err.type === 'unavailable-id') alert('Room code taken or network glitch – refresh and host again.');
+  });
 }
 
 function setupConnection(conn) {
   conn.on('open', () => {
+    console.log('✅ Connected to peer:', conn.peer);
     conn.send({ type:'init', id:myPeerId, name:player.name, color:player.color, weaponStats:myWeapon, x:player.x, z:player.z, y:player.y, rot:player.rot, pitch:player.pitch, health:player.health });
+    
+    // If this is a client and we were waiting to start, launch the game now
+    if (!isHost && !gameStarted) {
+      startGameAfterConnection();
+    }
   });
 
   conn.on('data', data => handleNetworkData(data));
 
   conn.on('close', () => {
+    console.log('❌ Peer disconnected:', conn.peer);
     connections = connections.filter(c => c !== conn);
     if (otherPlayers[conn.peer]) {
       scene.remove(otherPlayers[conn.peer].mesh);
@@ -327,7 +312,7 @@ function handleNetworkData(data) {
       otherPlayers[data.id] = { mesh, targetX:data.x||0, targetZ:data.z||0, targetY:data.y||6, targetRot:data.rot||0, targetPitch:data.pitch||0, health:data.health||100, color:data.color, name:data.name||'Player', weaponStats:data.weaponStats||{} };
     }
     const p = otherPlayers[data.id];
-    Object.assign(p, { targetX:data.x, targetZ:data.z, targetY:data.y, targetRot:data.rot, targetPitch:data.pitch, health:data.health });
+    p.targetX = data.x; p.targetZ = data.z; p.targetY = data.y; p.targetRot = data.rot; p.targetPitch = data.pitch; p.health = data.health;
     updatePlayerList();
   }
 
@@ -353,24 +338,18 @@ function handleNetworkData(data) {
       if (player.health <= 0) respawn();
     }
     if (data.explosion > 0 && otherPlayers[data.shooter]) {
-      // splash on nearby players
       Object.keys(otherPlayers).forEach(id => {
         const p = otherPlayers[id];
         const dx = p.mesh.position.x - otherPlayers[data.shooter].mesh.position.x;
         const dz = p.mesh.position.z - otherPlayers[data.shooter].mesh.position.z;
-        if (Math.sqrt(dx*dx + dz*dz) < data.explosion * 8) {
-          p.health = Math.max(0, p.health - data.explosion*4);
-        }
+        if (Math.sqrt(dx*dx + dz*dz) < data.explosion * 8) p.health = Math.max(0, p.health - data.explosion*4);
       });
     }
   }
 
   if (data.type === 'kill') {
     addKillFeed(data.killerName, data.victimName);
-    if (data.killerId === myPeerId) {
-      kills++;
-      document.getElementById('kills').textContent = kills;
-    }
+    if (data.killerId === myPeerId) { kills++; document.getElementById('kills').textContent = kills; }
   }
 
   if (data.type === 'chat') {
@@ -381,16 +360,8 @@ function handleNetworkData(data) {
 }
 
 function sendMyState() {
-  const state = {
-    type: 'state',
-    id: myPeerId,
-    name: player.name,
-    color: player.color,
-    weaponStats: myWeapon,
-    x: player.x, z: player.z, y: player.y,
-    rot: player.rot, pitch: player.pitch,
-    health: player.health
-  };
+  if (!gameStarted) return;
+  const state = { type: 'state', id: myPeerId, name: player.name, color: player.color, weaponStats: myWeapon, x: player.x, z: player.z, y: player.y, rot: player.rot, pitch: player.pitch, health: player.health };
 
   if (isHost) {
     const full = { type:'fullState', players:{} };
@@ -404,9 +375,10 @@ function sendMyState() {
 
 // ====================== GAME LOOP ======================
 function gameLoop() {
+  if (!gameStarted) return requestAnimationFrame(gameLoop);
+
   requestAnimationFrame(gameLoop);
 
-  // Movement
   const speed = 0.65;
   const forward = new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(0, player.rot, 0));
   const strafe = new THREE.Vector3(1,0,0).applyEuler(new THREE.Euler(0, player.rot, 0));
@@ -416,30 +388,22 @@ function gameLoop() {
   if (keys['a']) { player.x -= strafe.x * speed; player.z -= strafe.z * speed; }
   if (keys['d']) { player.x += strafe.x * speed; player.z += strafe.z * speed; }
 
-  // Jump
-  if (keys[' '] && canJump) {
-    velocityY = 14;
-    canJump = false;
-    playSound('jump');
-  }
-  velocityY -= 0.75; // gravity
+  if (keys[' '] && canJump) { velocityY = 14; canJump = false; playSound('jump'); }
+  velocityY -= 0.75;
   player.y += velocityY * 0.12;
   if (player.y < 6) { player.y = 6; velocityY = 0; canJump = true; }
 
-  // Bounds
   player.x = Math.max(-145, Math.min(145, player.x));
   player.z = Math.max(-145, Math.min(145, player.z));
 
   camera.position.set(player.x, player.y + 2, player.z);
-  camera.rotation.set(player.pitch, player.rot, 0);
+  camera.rotation.set(player.pitch, player.rot, 0);   // ← Fixed clean FPS look
 
-  // Update self mesh
   if (playerMeshes['local']) {
     playerMeshes['local'].position.set(player.x, 5.5, player.z);
     playerMeshes['local'].rotation.y = player.rot;
   }
 
-  // Smooth other players
   Object.keys(otherPlayers).forEach(id => {
     const p = otherPlayers[id];
     p.mesh.position.x = THREE.MathUtils.lerp(p.mesh.position.x, p.targetX, 0.3);
@@ -447,7 +411,6 @@ function gameLoop() {
     p.mesh.rotation.y = THREE.MathUtils.lerp(p.mesh.rotation.y, p.targetRot, 0.35);
   });
 
-  // Network
   if (Date.now() - lastNetworkSend > 30) {
     sendMyState();
     lastNetworkSend = Date.now();
@@ -456,28 +419,39 @@ function gameLoop() {
   renderer.render(scene, camera);
 }
 
-// ====================== SHOOTING + BULLET TRAILS ======================
+function startGameAfterConnection() {
+  gameStarted = true;
+  document.getElementById('lobbyScreen').style.display = 'none';
+  document.getElementById('hud').style.display = 'block';
+  document.getElementById('chat').style.display = 'block';
+  document.getElementById('playerList').style.display = 'block';
+  document.getElementById('canvas').requestPointerLock();
+  gameLoop();
+  player.x = (Math.random()-0.5)*200;
+  player.z = (Math.random()-0.5)*200;
+  player.y = 6;
+}
+
+// ====================== SHOOTING ======================
 function shoot() {
+  if (!gameStarted) return;
   const now = Date.now();
   if (now - lastShot < myWeapon.fireRate) return;
   lastShot = now;
   playSound('shoot');
 
-  // Gun recoil animation
   weaponGroup.position.z = -4.2;
-  setTimeout(()=>{ weaponGroup.position.z = -3.8; }, 60);
+  setTimeout(() => weaponGroup.position.z = -3.8, 60);
 
-  // Bullet trail from barrel tip
   const start = new THREE.Vector3();
   weaponGroup.getWorldPosition(start);
   start.add(new THREE.Vector3(0,0.4,-4.5).applyEuler(camera.rotation));
 
   raycaster.setFromCamera(new THREE.Vector2(0,0), camera);
-  const allMeshes = Object.values(otherPlayers).map(p=>p.mesh);
+  const allMeshes = Object.values(otherPlayers).map(p => p.mesh);
   const intersects = raycaster.intersectObjects(allMeshes);
 
-  let hitPoint = start.clone().add(new THREE.Vector3(0,0,-200).applyEuler(camera.rotation)); // far away if miss
-
+  let hitPoint = start.clone().add(new THREE.Vector3(0,0,-200).applyEuler(camera.rotation));
   if (intersects.length > 0) {
     hitPoint = intersects[0].point;
     const hitMesh = intersects[0].object;
@@ -487,35 +461,27 @@ function shoot() {
       const shotData = { type:'shoot', shooter:myPeerId, target:hitId, damage:dmg, explosion:myWeapon.explosion };
       if (isHost) {
         handleNetworkData(shotData);
-        connections.forEach(c=>c.open && c.send(shotData));
+        connections.forEach(c => c.open && c.send(shotData));
       } else if (connections[0]) connections[0].send(shotData);
 
-      // Check kill
       if (otherPlayers[hitId] && otherPlayers[hitId].health - dmg <= 0) {
         const killData = { type:'kill', killerId:myPeerId, killerName:player.name, victimName:otherPlayers[hitId].name };
-        if (isHost) {
-          handleNetworkData(killData);
-          connections.forEach(c=>c.open && c.send(killData));
-        } else if (connections[0]) connections[0].send(killData);
+        if (isHost) { handleNetworkData(killData); connections.forEach(c => c.open && c.send(killData)); }
+        else if (connections[0]) connections[0].send(killData);
       }
     }
   }
 
-  // Create bullet trail
   const points = [start, hitPoint];
   const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
-  const lineMat = new THREE.LineBasicMaterial({color:0xffff00, linewidth:4});
-  const trail = new THREE.Line(lineGeo, lineMat);
+  const trail = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({color:0xffff00, linewidth:4}));
   scene.add(trail);
-  setTimeout(()=>{ scene.remove(trail); }, 110);
+  setTimeout(() => scene.remove(trail), 110);
 
-  // Explosion visual if enabled
-  if (myWeapon.explosion > 0) {
-    playSound('explosion');
-  }
+  if (myWeapon.explosion > 0) playSound('explosion');
 }
 
-// ====================== UI ======================
+// ====================== UI & FLOW ======================
 function startCustomize() {
   document.getElementById('titleScreen').style.display = 'none';
   document.getElementById('customizeScreen').style.display = 'flex';
@@ -525,21 +491,16 @@ function startCustomize() {
 function adjustStat(stat, delta) {
   const current = weaponStats[stat];
   const newVal = current + delta;
-  // Simple clamps
   if (stat === 'damage' && (newVal < 10 || newVal > 45)) return;
   if (stat === 'fireRate' && (newVal < 80 || newVal > 420)) return;
   if (stat === 'explosion' && (newVal < 0 || newVal > 8)) return;
   if (stat === 'accuracy' && (newVal < 0 || newVal > 12)) return;
   if (stat === 'velocity' && (newVal < 6 || newVal > 20)) return;
-  
   weaponStats[stat] = newVal;
   updatePointsUI();
 }
 
 function updatePointsUI() {
-  // Points are just cosmetic – 25 is the "budget" but we allow any allocation within clamps
-  const totalSpent = Object.values(weaponStats).reduce((a,b)=>a+b,0) - 55; // rough base
-  document.getElementById('pointsLeft').textContent = Math.max(0, 25 - Math.max(0,totalSpent));
   document.getElementById('val_damage').textContent = weaponStats.damage;
   document.getElementById('val_fireRate').textContent = weaponStats.fireRate;
   document.getElementById('val_explosion').textContent = weaponStats.explosion;
@@ -554,87 +515,75 @@ function saveCustomizeAndGoLobby() {
   document.getElementById('lobbyScreen').style.display = 'flex';
 }
 
-function backToTitle() { /* reset */ location.reload(); } // simple
+function backToTitle() { location.reload(); }
 
 function hostGame() {
   initPeer(true);
   initThree();
-  setTimeout(()=>{ 
-    document.getElementById('lobbyScreen').style.display = 'none';
-    document.getElementById('hud').style.display = 'block';
-    document.getElementById('chat').style.display = 'block';
-    document.getElementById('playerList').style.display = 'block';
-    document.getElementById('canvas').requestPointerLock();
-    gameLoop();
-    player.x = (Math.random()-0.5)*200;
-    player.z = (Math.random()-0.5)*200;
-    player.y = 6;
-  }, 600);
+  document.getElementById('lobbyScreen').style.display = 'flex';
+  // NO auto-start – user must click LAUNCH
 }
 
-function showJoinPanel() { document.getElementById('hostPanel').style.display='none'; document.getElementById('joinPanel').style.display='block'; }
-function hideJoinPanel() { document.getElementById('joinPanel').style.display='none'; }
+function showJoinPanel() {
+  document.getElementById('hostPanel').style.display = 'none';
+  document.getElementById('joinPanel').style.display = 'block';
+}
+
+function hideJoinPanel() {
+  document.getElementById('joinPanel').style.display = 'none';
+}
 
 function joinGame() {
   const code = document.getElementById('joinCodeInput').value.trim();
-  if (!code) return alert('Enter room code');
+  if (!code) return alert('Enter a room code');
+  document.getElementById('joinStatus').textContent = 'Connecting to host...';
   initPeer(false);
   initThree();
   const conn = peer.connect(code);
   connections.push(conn);
   setupConnection(conn);
-  
-  setTimeout(() => {
-    if (connections.length > 0) {
-      document.getElementById('lobbyScreen').style.display = 'none';
-      document.getElementById('hud').style.display = 'block';
-      document.getElementById('chat').style.display = 'block';
-      document.getElementById('playerList').style.display = 'block';
-      document.getElementById('canvas').requestPointerLock();
-      gameLoop();
-      player.x = (Math.random()-0.5)*200;
-      player.z = (Math.random()-0.5)*200;
-      player.y = 6;
-    }
-  }, 1400);
+  // Game will auto-start when connection 'open' fires (see setupConnection)
 }
 
 function launchGameFromLobby() {
+  if (!isHost) return;
+  gameStarted = true;
   document.getElementById('lobbyScreen').style.display = 'none';
   document.getElementById('hud').style.display = 'block';
   document.getElementById('chat').style.display = 'block';
   document.getElementById('playerList').style.display = 'block';
   document.getElementById('canvas').requestPointerLock();
-  if (!scene) initThree();
   gameLoop();
+  player.x = (Math.random()-0.5)*200;
+  player.z = (Math.random()-0.5)*200;
+  player.y = 6;
 }
 
 function copyRoomCode() {
-  navigator.clipboard.writeText(document.getElementById('roomCode').textContent);
-  alert('✅ Copied! Share with friends – they join instantly.');
+  navigator.clipboard.writeText(document.getElementById('roomCode').textContent).then(() => alert('✅ Copied! Share with friends – they can join while you are still in lobby.'));
 }
 
 function sendChat() {
   const input = document.getElementById('chatInput');
-  if (!input.value) return;
+  if (!input.value.trim()) return;
   const msg = { type:'chat', name:player.name, text:input.value };
   if (isHost) {
     handleNetworkData(msg);
-    connections.forEach(c=>c.open && c.send(msg));
+    connections.forEach(c => c.open && c.send(msg));
   } else if (connections[0]) connections[0].send(msg);
   input.value = '';
 }
 
 function updatePlayerList() {
   const div = document.getElementById('playerList');
-  let html = `<strong>IN GAME (${Object.keys(otherPlayers).length + 1})</strong><br>● ${player.name} (YOU)<br>`;
+  let html = `<strong>PLAYERS (${Object.keys(otherPlayers).length + 1})</strong><br>● ${player.name} (YOU)<br>`;
   Object.keys(otherPlayers).forEach(id => html += `● ${otherPlayers[id].name}<br>`);
   div.innerHTML = html;
 }
 
 function updateLobbyPlayerCount() {
   if (!isHost) return;
-  document.getElementById('lobbyPlayers').innerHTML = `Connected players: <strong>${connections.length + 1}</strong>`;
+  document.getElementById('lobbyPlayers').innerHTML = `Connected: <strong>${connections.length + 1}</strong>`;
 }
 
 function addKillFeed(killer, victim) {
@@ -643,7 +592,7 @@ function addKillFeed(killer, victim) {
   entry.className = 'kill';
   entry.innerHTML = `<strong>${killer}</strong> eliminated <strong>${victim}</strong>`;
   feed.appendChild(entry);
-  setTimeout(()=>{ entry.style.opacity = 0; setTimeout(()=>entry.remove(), 800); }, 3800);
+  setTimeout(() => entry.remove(), 4000);
 }
 
 function respawn() {
@@ -655,26 +604,37 @@ function respawn() {
   alert('💀 Eliminated – Respawned!');
 }
 
-// ====================== CONTROLS ======================
-document.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key==='t') document.getElementById('chatInput').focus(); });
-document.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+// ====================== CONTROLS & POINTER LOCK (FIXED) ======================
+const canvas = document.getElementById('canvas');
 
-document.getElementById('canvas').addEventListener('click', () => {
-  if (document.pointerLockElement) shoot();
+// Click anywhere on canvas to lock (after ESC or initial)
+canvas.addEventListener('click', () => {
+  if (document.pointerLockElement !== canvas) {
+    canvas.requestPointerLock();
+  }
+});
+
+document.addEventListener('pointerlockchange', () => {
+  if (!document.pointerLockElement && gameStarted) {
+    console.log('Pointer lock released (ESC pressed)');
+  }
 });
 
 document.addEventListener('mousemove', e => {
   if (document.pointerLockElement) {
-    player.rot -= e.movementX * 0.0026;
-    player.pitch -= e.movementY * 0.0026;
+    player.rot -= e.movementX * 0.0028;   // slightly higher sensitivity
+    player.pitch -= e.movementY * 0.0028;
     player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch));
   }
 });
 
-document.addEventListener('pointerlockchange', ()=>{});
+document.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key === 't' && gameStarted) document.getElementById('chatInput').focus(); });
+document.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 
-// Start
-console.log('%c🚀 VOIDSHOT fully upgraded with 25-point weapon builder, jumping, bullet trails, explosions, kill feed, sounds, and fixed WebRTC sync!', 'color:#0ff;font-size:1.4em');
+canvas.addEventListener('click', () => { if (document.pointerLockElement && gameStarted) shoot(); });
+
+// ====================== START ======================
+console.log('%c🚀 VOIDSHOT – All bugs fixed: Host lobby stays open until LAUNCH, reliable WebRTC join, click-to-re-lock cursor after ESC, smooth FPS mouse look.', 'color:#0ff;font-size:1.4em');
 </script>
 </body>
 </html>
